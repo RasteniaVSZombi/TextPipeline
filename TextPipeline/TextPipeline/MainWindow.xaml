@@ -473,7 +473,7 @@
         </TabItem>
         <TabItem Header="Циклы">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <Grid Margin="10">
+                <Grid Margin="10" DataContext="{Binding LoopViewModel}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <!-- Панель Данных -->
@@ -490,9 +490,9 @@
                     </Grid.RowDefinitions>
 
                     <!-- 2.1. Панель «Данные» -->
-                    <GroupBox Header="Генератор данных" Grid.Row="0" Margin="0,0,0,10">
+                    <GroupBox Header="Модель текста: длины слов" Grid.Row="0" Margin="0,0,0,10">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Длина (N):" VerticalAlignment="Center" Margin="5,0"/>
+                            <TextBlock Text="Количество слов (N):" VerticalAlignment="Center" Margin="5,0"/>
                             <TextBox Text="{Binding ArrayLength}" Width="60" Margin="5,0"/>
 
                             <TextBlock Text="Мин:" VerticalAlignment="Center" Margin="10,0,5,0"/>
@@ -504,38 +504,38 @@
                             <TextBlock Text="Порог (T):" VerticalAlignment="Center" Margin="10,0,5,0"/>
                             <TextBox Text="{Binding Threshold}" Width="60" Margin="0,0,5,0"/>
 
-                            <Button Content="Сгенерировать" Command="{Binding GenerateCommand}" Margin="10,0"/>
+                            <Button Content="Сгенерировать" Command="{Binding GenerateCommand}" Background="{StaticResource SuccessButtonBrush}" Margin="10,0"/>
                         </StackPanel>
                     </GroupBox>
 
                     <!-- 2.2. Режимы -->
                     <GroupBox Header="Режим алгоритма" Grid.Row="1" Margin="0,0,0,10">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Content="PrefixSum (Сумма)" IsChecked="{Binding IsPrefixSumMode}" GroupName="AlgoMode" Margin="5"/>
-                            <RadioButton Content="Count > T (Счетчик)" IsChecked="{Binding IsCountMode}" GroupName="AlgoMode" Margin="5"/>
-                            <RadioButton Content="PrefixMax (Максимум)" IsChecked="{Binding IsMaxMode}" GroupName="AlgoMode" Margin="5"/>
+                            <RadioButton Content="Суммарная длина обработанных слов (PrefixSum)" IsChecked="{Binding IsPrefixSumMode}" GroupName="AlgoMode" Margin="5"/>
+                            <RadioButton Content="Слова длиннее T символов (Count > T)" IsChecked="{Binding IsCountMode}" GroupName="AlgoMode" Margin="5"/>
+                            <RadioButton Content="Самое длинное слово (PrefixMax)" IsChecked="{Binding IsMaxMode}" GroupName="AlgoMode" Margin="5"/>
                         </StackPanel>
                     </GroupBox>
 
                     <!-- 2.3. Исполнение -->
                     <StackPanel Orientation="Horizontal" Grid.Row="2" HorizontalAlignment="Center" Margin="0,0,0,10">
-                        <Button Content="Сброс" Command="{Binding ResetCommand}" Width="80" Margin="5"/>
-                        <Button Content="Шаг" Command="{Binding StepCommand}" Width="80" Margin="5"/>
-                        <Button Content="Пуск" Command="{Binding RunCommand}" Width="80" Margin="5"/>
+                        <Button Content="Сброс" Command="{Binding ResetCommand}" Background="{StaticResource PrimaryButtonBrush}" Width="80" Margin="5"/>
+                        <Button Content="Шаг" Command="{Binding StepCommand}" Background="{StaticResource SuccessButtonBrush}" Width="80" Margin="5"/>
+                        <Button Content="Пуск" Command="{Binding RunCommand}" Background="{StaticResource SuccessButtonBrush}" Width="80" Margin="5"/>
 
                         <TextBlock Text="Индекс j:" VerticalAlignment="Center" Margin="15,0,5,0" FontWeight="Bold"/>
                         <TextBlock Text="{Binding CurrentIndex}" VerticalAlignment="Center" Width="30" Background="LightYellow"/>
                     </StackPanel>
 
                     <!-- Таблица массива (Редактируемая) -->
-                    <GroupBox Header="Массив A[]" Grid.Row="3" Margin="0,0,0,10">
+                    <GroupBox Header="Текст (длины слов)" Grid.Row="3" Margin="0,0,0,10">
                         <DataGrid ItemsSource="{Binding ArrayItems}" 
                           AutoGenerateColumns="False" 
                           CanUserAddRows="False"
                           IsReadOnly="False">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Индекс" Binding="{Binding Index}" IsReadOnly="True" Width="50"/>
-                                <DataGridTextColumn Header="Значение" Binding="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                                <DataGridTextColumn Header="Индекс слова" Binding="{Binding Index}" IsReadOnly="True" Width="50"/>
+                                <DataGridTextColumn Header="Длина (символов)" Binding="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
                             </DataGrid.Columns>
                             <!-- Стиль для подсветки текущей ячейки и измененных -->
                             <DataGrid.RowStyle>
@@ -569,34 +569,50 @@
 
                             <!-- Левая часть: Инвариант -->
                             <StackPanel Grid.Column="0" Margin="5">
-                                <TextBlock Text="Инвариант (словами):" FontWeight="Bold"/>
-                                <TextBox Text="{Binding InvariantText}" IsReadOnly="True" TextWrapping="Wrap" Height="60" Margin="0,2"/>
+                                <TextBlock Text="Инвариант (словами):" FontWeight="Bold">
+                                    <TextBlock.ToolTip>
+                                        <ToolTip Background="#212121" Foreground="White" Padding="10" FontSize="14">
+                                            <TextBlock Text="{Binding PreExplanation, Mode=OneWay}"/>
+                                        </ToolTip>
+                                    </TextBlock.ToolTip>
+                                </TextBlock>
 
-                                <TextBlock Text="Инвариант (формула):" FontWeight="Bold" Margin="0,5,0,0"/>
-                                <TextBox Text="{Binding InvariantFormula}" IsReadOnly="True" FontFamily="Consolas" Margin="0,2"/>
+                                <TextBox Text="{Binding InvariantText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Height="60" Margin="0,2"/>
+
+                                <TextBlock Text="Инвариант (формула):" FontWeight="Bold" Margin="0,5,0,0">
+                                    <TextBlock.ToolTip>
+                                        <ToolTip Background="#212121" Foreground="White" Padding="10" FontSize="14">
+                                            <TextBlock Text="{Binding PreExplanation, Mode=OneWay}"/>
+                                        </ToolTip>
+                                    </TextBlock.ToolTip>
+                                </TextBlock>
+                                <TextBox Text="{Binding InvariantFormula, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" Margin="0,2"/>
 
                                 <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <StackPanel.ToolTip>
+                                        <ToolTip Background="#212121" Foreground="White" Padding="10" FontSize="14">
+                                            <TextBlock Text="{Binding PostExplanation, Mode=OneWay}"/>
+                                        </ToolTip>
+                                    </StackPanel.ToolTip>
+                                    
                                     <TextBlock Text="Истинность до шага:" Margin="0,0,5,0"/>
-                                    <Ellipse Width="15" Height="15" Fill="{Binding InvariantBeforeColor}" Stroke="Gray" ToolTip="Состояние инварианта перед выполнением тела цикла"/>
+                                    <Ellipse Width="15" Height="15" Fill="{Binding InvariantBeforeColor, Converter={StaticResource BoolToColor}}" Stroke="Gray" ToolTip="Состояние инварианта перед выполнением тела цикла"/>
 
                                     <TextBlock Text="Истинность после шага:" Margin="15,0,5,0"/>
-                                    <Ellipse Width="15" Height="15" Fill="{Binding InvariantAfterColor}" Stroke="Gray" ToolTip="Состояние инварианта после выполнения тела цикла"/>
+                                    <Ellipse Width="15" Height="15" Fill="{Binding InvariantAfterColor, Converter={StaticResource BoolToColor}}" Stroke="Gray" ToolTip="Состояние инварианта после выполнения тела цикла"/>
                                 </StackPanel>
                             </StackPanel>
 
                             <!-- Правая часть: Вариант-функция -->
                             <StackPanel Grid.Column="1" Margin="5">
                                 <TextBlock Text="Вариант-функция t(j):" FontWeight="Bold"/>
-                                <TextBox Text="{Binding VariantFunctionFormula}" IsReadOnly="True" FontFamily="Consolas" Margin="0,2"/>
+                                <TextBox Text="{Binding VariantFunctionFormula, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" Margin="0,2"/>
 
                                 <TextBlock Text="Текущее значение t:" Margin="0,5,0,0"/>
-                                <ProgressBar Minimum="0" Maximum="{Binding MaxVariantValue}" Value="{Binding CurrentVariantValue}" Height="20" Margin="0,2">
+                                <ProgressBar Minimum="0" Maximum="{Binding MaxVariantValue}" Value="{Binding CurrentVariantValue, Mode=OneWay}" Height="20" Margin="0,2">
                                     <ProgressBar.ToolTip>
-                                        <ToolTip>
-                                            <StackPanel>
-                                                <TextBlock Text="Прогресс убывания вариант-функции"/>
-                                                <TextBlock Text="Должна строго убывать и быть >= 0"/>
-                                            </StackPanel>
+                                        <ToolTip Background="#212121" Foreground="White" Padding="10" FontSize="14">
+                                            <TextBlock Text="{Binding VariantExplanation, Mode=OneWay}"/>
                                         </ToolTip>
                                     </ProgressBar.ToolTip>
                                 </ProgressBar>
@@ -624,7 +640,7 @@
                                             <TextBlock Text="{Binding Description}" Margin="5,0"/>
                                             <!-- Всплывающая подсказка с определением -->
                                             <StackPanel.ToolTip>
-                                                <ToolTip>
+                                                <ToolTip Background="#212121" Foreground="White" Padding="10" FontSize="14">
                                                     <TextBlock Text="{Binding Definition}" TextWrapping="Wrap" Width="200"/>
                                                 </ToolTip>
                                             </StackPanel.ToolTip>
@@ -635,7 +651,7 @@
                             <!-- 2.6. Блок «Проверка определённости (Def)» -->
                             <GroupBox Header="Условия определённости (Def)" Grid.Row="5" Margin="0,0,0,10">
                                 <StackPanel>
-                                    <TextBlock Text="Ограничения на данные и операции:" FontWeight="Bold" Margin="0,0,0,5"/>
+                                    <TextBlock Text="Ограничения на данные (длины слов) и операции:" FontWeight="Bold" Margin="0,0,0,5"/>
 
                                     <!-- Список условий Def -->
                                     <ItemsControl ItemsSource="{Binding DefConditions}">
@@ -652,7 +668,7 @@
 
                                                     <!-- Всплывающая подсказка с математическим обоснованием -->
                                                     <StackPanel.ToolTip>
-                                                        <ToolTip>
+                                                        <ToolTip Background="#212121" Foreground="White" Padding="10" FontSize="14">
                                                             <StackPanel>
                                                                 <TextBlock Text="{Binding Definition}" TextWrapping="Wrap" Width="250"/>
                                                                 <TextBlock Text="Требуется для корректного вычисления wp(S, Inv)" FontStyle="Italic" Margin="0,5,0,0"/>

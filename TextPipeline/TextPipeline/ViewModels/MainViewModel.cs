@@ -35,6 +35,9 @@ namespace TextPipeline.ViewModels
         private WpViewModel _wpViewModel;
         public WpViewModel WpViewModel { get => _wpViewModel; set => Set(ref _wpViewModel, value); }
 
+        public LoopViewModel LoopViewModel { get; } = new();
+
+
         /// <summary>
         /// Создание списка из трёх операций
         /// </summary>
