@@ -836,6 +836,923 @@ public class UITests
 
     #endregion
 
+    #region Тесты вкладки "Циклы"
+
+    [Fact]
+    public void MainWindow_ContainsCyclesTab()
+    {
+        // Проверяем наличие вкладки "Циклы" в главном окне.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Ищем вкладку с заголовком "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var result = tabs?.Items.OfType<TabItem>()
+                .Any(item => item.Header?.ToString() == "Циклы") ?? false;
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsTextModelGroup()
+    {
+        // Проверяем наличие группы настройки модели текста на вкладке "Циклы".
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы" для отображения её содержимого.
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем GroupBox с заголовком модели текста.
+            var result = FindVisualChildren<GroupBox>(window)
+                .Any(group => group.Header?.ToString() == "Модель текста: длины слов");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsGenerateButton()
+    {
+        // Проверяем наличие кнопки генерации модели текста.
+        var button = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем кнопку "Сгенерировать".
+            var result = FindButtonByContent(window, "Сгенерировать");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.NotNull(button);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsAlgorithmModeGroup()
+    {
+        // Проверяем наличие группы выбора режима алгоритма.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем GroupBox с заголовком "Режим алгоритма".
+            var result = FindVisualChildren<GroupBox>(window)
+                .Any(group => group.Header?.ToString() == "Режим алгоритма");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsExecutionButtons()
+    {
+        // Проверяем наличие кнопок управления выполнением алгоритма.
+        var buttonsExist = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Проверяем наличие всех трёх кнопок управления.
+            var resetButton = FindButtonByContent(window, "Сброс");
+            var stepButton = FindButtonByContent(window, "Шаг");
+            var runButton = FindButtonByContent(window, "Пуск");
+
+            var result = resetButton != null
+                && stepButton != null
+                && runButton != null;
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(buttonsExist);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsPrefixSumMode()
+    {
+        // Проверяем наличие переключателя режима PrefixSum.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем RadioButton с текстом режима PrefixSum.
+            var result = FindVisualChildren<RadioButton>(window)
+                .Any(radio => radio.Content?.ToString()
+                    == "Суммарная длина обработанных слов (PrefixSum)");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsCountMode()
+    {
+        // Проверяем наличие переключателя режима Count > T.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем RadioButton с текстом режима Count > T.
+            var result = FindVisualChildren<RadioButton>(window)
+                .Any(radio => radio.Content?.ToString()
+                    == "Слова длиннее T символов (Count > T)");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsPrefixMaxMode()
+    {
+        // Проверяем наличие переключателя режима PrefixMax.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем RadioButton с текстом режима PrefixMax.
+            var result = FindVisualChildren<RadioButton>(window)
+                .Any(radio => radio.Content?.ToString()
+                    == "Самое длинное слово (PrefixMax)");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsArrayLengthInput()
+    {
+        // Проверяем наличие поля ввода количества слов (ArrayLength).
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем TextBox с привязкой к свойству ArrayLength.
+            var result = FindVisualChildren<TextBox>(window)
+                .Any(textBox => textBox.GetBindingExpression(TextBox.TextProperty)
+                    ?.ParentBinding.Path.Path == "ArrayLength");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsMinValueInput()
+    {
+        // Проверяем наличие поля ввода минимальной длины слова (MinValue).
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем TextBox с привязкой к свойству MinValue.
+            var result = FindVisualChildren<TextBox>(window)
+                .Any(textBox => textBox.GetBindingExpression(TextBox.TextProperty)
+                    ?.ParentBinding.Path.Path == "MinValue");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsMaxValueInput()
+    {
+        // Проверяем наличие поля ввода максимальной длины слова (MaxValue).
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем TextBox с привязкой к свойству MaxValue.
+            var result = FindVisualChildren<TextBox>(window)
+                .Any(textBox => textBox.GetBindingExpression(TextBox.TextProperty)
+                    ?.ParentBinding.Path.Path == "MaxValue");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsThresholdInput()
+    {
+        // Проверяем наличие поля ввода порога (Threshold).
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем TextBox с привязкой к свойству Threshold.
+            var result = FindVisualChildren<TextBox>(window)
+                .Any(textBox => textBox.GetBindingExpression(TextBox.TextProperty)
+                    ?.ParentBinding.Path.Path == "Threshold");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsArrayDataGroup()
+    {
+        // Проверяем наличие группы с таблицей длин слов.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            var result = FindVisualChildren<GroupBox>(window)
+                .Any(group => group.Header?.ToString() == "Текст (длины слов)");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsArrayDataGrid()
+    {
+        // Проверяем наличие DataGrid для отображения длин слов.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            var result = FindVisualChildren<DataGrid>(window).Any();
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsExpectedArrayDataGridColumns()
+    {
+        // Проверяем наличие двух ожидаемых колонок таблицы.
+        var columnsExist = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            var dataGrid = FindVisualChildren<DataGrid>(window)
+                .FirstOrDefault();
+
+            var result = dataGrid != null &&
+                         dataGrid.Columns.Count == 2 &&
+                         dataGrid.Columns.Any(column => column.Header?.ToString() == "Индекс слова") &&
+                         dataGrid.Columns.Any(column => column.Header?.ToString() == "Длина (символов)");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(columnsExist);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsInvariantAndVariantGroup()
+    {
+        // Проверяем наличие группы инварианта и вариант-функции.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем группу инварианта и вариант-функции.
+            var result = FindVisualChildren<GroupBox>(window)
+                .Any(group => group.Header?.ToString() == "Инвариант и Вариант-функция");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsInvariantTextInput()
+    {
+        // Проверяем наличие TextBox с текстовым описанием инварианта.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем TextBox с привязкой к InvariantText.
+            var result = FindVisualChildren<TextBox>(window)
+                .Any(textBox => textBox.GetBindingExpression(TextBox.TextProperty)
+                    ?.ParentBinding.Path.Path == "InvariantText");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsVariantFunctionFormulaInput()
+    {
+        // Проверяем наличие TextBox с формулой вариант-функции.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем TextBox с привязкой к VariantFunctionFormula.
+            var result = FindVisualChildren<TextBox>(window)
+                .Any(textBox => textBox.GetBindingExpression(TextBox.TextProperty)
+                    ?.ParentBinding.Path.Path == "VariantFunctionFormula");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsVariantFunctionProgressBar()
+    {
+        // Проверяем наличие ProgressBar для отображения значения вариант-функции.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем ProgressBar на вкладке "Циклы".
+            var result = FindVisualChildren<ProgressBar>(window).Any();
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsFormalCorrectnessGroup()
+    {
+        // Проверяем наличие группы формальной проверки корректности.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем группу формальной проверки корректности.
+            var result = FindVisualChildren<GroupBox>(window)
+                .Any(group => group.Header?.ToString() == "Формальная проверка корректности");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsCorrectnessConditionFormula()
+    {
+        // Проверяем наличие формулы условия сохранения.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем TextBlock с формулой wp.
+            var result = FindVisualChildren<TextBlock>(window)
+                .Any(textBlock => textBlock.Text == "Условие сохранения: (Inv ∧ B) ⇒ wp(S, Inv)");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsCorrectnessConditionsItemsControl()
+    {
+        // Проверяем ItemsControl, привязанный к CorrectnessConditions.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем ItemsControl с привязкой ItemsSource к CorrectnessConditions.
+            var result = FindVisualChildren<ItemsControl>(window)
+                .Any(itemsControl => itemsControl.GetBindingExpression(ItemsControl.ItemsSourceProperty)
+                    ?.ParentBinding.Path.Path == "CorrectnessConditions");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsDefConditionsGroup()
+    {
+        // Проверяем наличие группы условий определённости (Def).
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем группу условий определённости.
+            var result = FindVisualChildren<GroupBox>(window)
+                .Any(group => group.Header?.ToString() == "Условия определённости (Def)");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsDefConditionsItemsControl()
+    {
+        // Проверяем ItemsControl, привязанный к DefConditions.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем ItemsControl с привязкой ItemsSource к DefConditions.
+            var result = FindVisualChildren<ItemsControl>(window)
+                .Any(itemsControl => itemsControl.GetBindingExpression(ItemsControl.ItemsSourceProperty)
+                    ?.ParentBinding.Path.Path == "DefConditions");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsDefOverallStatus()
+    {
+        // Проверяем наличие элемента с привязкой к DefOverallStatus.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем TextBlock с привязкой к DefOverallStatus.
+            var result = FindVisualChildren<TextBlock>(window)
+                .Any(textBlock => textBlock.GetBindingExpression(TextBlock.TextProperty)
+                    ?.ParentBinding.Path.Path == "DefOverallStatus");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    [Fact]
+    public void CyclesTab_ContainsWpExplanation()
+    {
+        // Проверяем наличие элемента с пояснением Wp.
+        var exists = RunOnUiThread(() =>
+        {
+            var window = new MainWindow();
+
+            window.Show();
+            window.UpdateLayout();
+
+            // Выбираем вкладку "Циклы".
+            var tabs = FindVisualChild<TabControl>(window);
+            var cyclesTab = tabs?.Items.OfType<TabItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Циклы");
+
+            if (cyclesTab != null)
+            {
+                tabs!.SelectedItem = cyclesTab;
+            }
+
+            window.UpdateLayout();
+
+            // Ищем TextBlock с привязкой к WpExplanation.
+            var result = FindVisualChildren<TextBlock>(window)
+                .Any(textBlock => textBlock.GetBindingExpression(TextBlock.TextProperty)
+                    ?.ParentBinding.Path.Path == "WpExplanation");
+
+            window.Close();
+
+            return result;
+        });
+
+        Assert.True(exists);
+    }
+
+    #endregion
+
     #region Вспомогательные методы
 
     private static T RunOnUiThread<T>(Func<T> action)
