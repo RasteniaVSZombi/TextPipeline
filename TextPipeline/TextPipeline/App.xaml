@@ -8,7 +8,7 @@
         <!-- Конвертеры -->
         <converters:BoolToColorConverter x:Key="BoolToColor"/>
         <converters:BoolToTextConverter x:Key="BoolToText"/>
-        <converters:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+        <converters:BoolToVisibilityibilityConverter x:Key="BoolToVisibility"/>
 
         <!--  ЦВЕТОВАЯ ПАЛИТРА (БЕЖЕВАЯ ТЕМА)  -->
         <!-- Основной фон окна — мягкий бежевый (Linen) -->
@@ -34,6 +34,15 @@
 
         <!--  СТИЛИ  -->
 
+        <!-- Единый стиль всплывающих подсказок -->
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="#212121"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        
         <!-- Стиль главного окна -->
         <Style TargetType="Window">
             <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
@@ -151,6 +160,74 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+
+        <!-- ===== ЛР-4: стили таблицы истинности и результатов ===== -->
+
+        <!-- Подсветка строк таблицы: f=1 — источник ДНФ, f=0 — источник КНФ. -->
+        <Style x:Key="TruthRowStyle" TargetType="DataGridRow">
+            <Setter Property="FontSize" Value="13"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsDnfRow}" Value="True">
+                    <Setter Property="Background" Value="#E8F1E4"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCnfRow}" Value="True">
+                    <Setter Property="Background" Value="#F6E8DD"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Блок результата: только для чтения, с переносом строк. -->
+        <Style x:Key="ResultTextBox" TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        </Style>
+
+        <!-- Общий стиль DataGrid — под бежевую тему. -->
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="RowHeight" Value="26"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#F0E6D8"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+        </Style>
+
+        <!-- Подписи-пояснения (легенда операций, пояснение нумерации). -->
+        <Style x:Key="HintText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- Зона диагностических сообщений об ошибках. -->
+        <Style x:Key="ErrorText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#B3402E"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- Предупреждение о сложности O(2^n). -->
+        <Style x:Key="WarningText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#A8721F"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
     </Application.Resources>

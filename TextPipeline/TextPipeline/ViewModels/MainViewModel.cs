@@ -38,6 +38,9 @@ namespace TextPipeline.ViewModels
         public LoopViewModel LoopViewModel { get; } = new();
 
 
+        /// <summary>Вкладка «Логические функции» (ЛР-4).</summary>
+        public BooleanFunctionsViewModel BooleanFunctions { get; } = new();
+
         /// <summary>
         /// Создание списка из трёх операций
         /// </summary>

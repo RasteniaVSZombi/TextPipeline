@@ -437,6 +437,10 @@
 
                             <GroupBox Grid.Row="1" Header="Триада Хоара">
                                 <Grid Margin="5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="17*"/>
+                                        <ColumnDefinition Width="115*"/>
+                                    </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
                                         <RowDefinition/>
                                         <RowDefinition/>
@@ -447,7 +451,7 @@
                                         TextWrapping="Wrap"
                                         IsReadOnly="True"
                                         FontFamily="Consolas"
-                                        Margin="0 0 0 5"/>
+                                        Margin="0 0 0 5" Grid.ColumnSpan="2"/>
                                 </Grid>
                             </GroupBox>
 
@@ -548,7 +552,7 @@
                                             <Setter Property="BorderBrush" Value="Orange"/>
                                             <Setter Property="BorderThickness" Value="2"/>
                                         </DataTrigger>
-                                        <!-- Подсветка измененных ячеек (если есть свойство IsModified) -->
+                                        <!-- Подсветка измененных ячеек -->
                                         <DataTrigger Binding="{Binding IsModified}" Value="True">
                                             <Setter Property="Background" Value="#FFD0F0C0"/>
                                             <!-- Светло-зеленый -->
@@ -594,7 +598,7 @@
                                             <TextBlock Text="{Binding PostExplanation, Mode=OneWay}"/>
                                         </ToolTip>
                                     </StackPanel.ToolTip>
-                                    
+
                                     <TextBlock Text="Истинность до шага:" Margin="0,0,5,0"/>
                                     <Ellipse Width="15" Height="15" Fill="{Binding InvariantBeforeColor, Converter={StaticResource BoolToColor}}" Stroke="Gray" ToolTip="Состояние инварианта перед выполнением тела цикла"/>
 
@@ -698,5 +702,487 @@
                 </Grid>
             </ScrollViewer>
         </TabItem>
+        <!-- ===== ЛР-4. Вкладка «По номеру» ===== -->
+        <TabItem Header="По номеру" DataContext="{Binding BooleanFunctions}">
+            <TabItem.ToolTip>
+                <ToolTip>
+                    <TextBlock Text="Вкладка задаёт булеву функцию её номером. Номер — целое число, двоичная запись которого (длиной 2^n) и есть столбец ответов функции на всех наборах входа. Отсюда строятся таблица истинности, ДНФ и КНФ."/>
+                </ToolTip>
+            </TabItem.ToolTip>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16">
+
+                    <TextBlock Text="Задание функции по номеру" FontSize="18" FontWeight="Bold" Margin="0,0,0,8">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Булева функция от n переменных получает на вход набор из нулей и единиц и возвращает один бит. Всего наборов 2^n, различных функций 2^(2^n)."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,0,0,10"
+                       Text="Что здесь что: num — номер функции, двоичная запись которого длиной 2^n задаёт столбец значений (бит номер t — ответ на наборе t). ДНФ — «ИЛИ» из «И»-групп по строкам, где f = 1. КНФ — «И» из «ИЛИ»-групп по строкам, где f = 0. Зачем: любую функцию можно записать только через ¬, ∧, ∨ — построение ДНФ по таблице доказывает полноту базиса.">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Пояснение терминов: num — номер функции (диапазон от 0 до 2^(2^n) − 1); ДНФ — дизъюнктивная нормальная форма; КНФ — конъюнктивная. Обе формы существуют для любой функции, поэтому базис ¬, ∧, ∨ полон."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="Переменных (n):" VerticalAlignment="Center">
+                            <TextBlock.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Число переменных функции n. От него зависит количество наборов: 2^n. Поддерживается от 0 до 16."/>
+                                </ToolTip>
+                            </TextBlock.ToolTip>
+                </TextBlock>
+                        <TextBox Text="{Binding VariableCount, UpdateSourceTrigger=PropertyChanged}"
+                         Width="60" Margin="8,0,16,0">
+                            <TextBox.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Введите целое n, например 3 — переменные получат имена x1, x2, x3. Чем больше n, тем больше наборов: 2^n."/>
+                                </ToolTip>
+                            </TextBox.ToolTip>
+                        </TextBox>
+
+                        <TextBlock Text="Номер функции (num):" VerticalAlignment="Center">
+                            <TextBlock.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Номер функции: целое число от 0 до 2^(2^n) − 1. Его двоичная запись длиной 2^n — это столбец значений функции."/>
+                                </ToolTip>
+                            </TextBlock.ToolTip>
+                </TextBlock>
+                        <TextBox Text="{Binding FunctionNumber, UpdateSourceTrigger=PropertyChanged}"
+                         Width="140" Margin="8,0,20,0">
+                            <TextBox.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Например, num = 11 при n = 3: в двоичном виде 00001011, функция даёт 1 на наборах 0, 1 и 3."/>
+                                </ToolTip>
+                            </TextBox.ToolTip>
+                        </TextBox>
+
+                        <Button Content="Таблица истинности" Command="{Binding AnalyzeNumberTableCommand}"
+                        Background="{StaticResource PrimaryButtonBrush}" Margin="0,0,8,0">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Построить полную таблицу истинности: все 2^n наборов и значение f на каждом. Зелёные строки (f = 1) — источник конъюнктов ДНФ, терракотовые (f = 0) — дизъюнктов КНФ."/>
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                        <Button Content="ДНФ" Command="{Binding AnalyzeNumberDnfCommand}"
+                        Background="{StaticResource PrimaryButtonBrush}" Margin="0,0,8,0">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Построить совершенную ДНФ: дизъюнкция конъюнктов по строкам, где f = 1. Переменная входит без отрицания при значении 1 и с отрицанием при 0. Показываются также счётчики стоимости."/>
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                        <Button Content="КНФ" Command="{Binding AnalyzeNumberCnfCommand}"
+                        Background="{StaticResource PrimaryButtonBrush}">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Построить совершенную КНФ: конъюнкция дизъюнктов по строкам, где f = 0. Переменная входит без отрицания при значении 0 и с отрицанием при 1. Показываются также счётчики стоимости."/>
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock Text="Таблица истинности:" FontWeight="Bold">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Матрица: номер набора t, значения переменных и значение функции f. Каждая строка — один входной набор."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+
+                    <DataGrid x:Name="TruthGrid"
+                      ItemsSource="{Binding TruthRows, Mode=OneWay}"
+                      RowStyle="{StaticResource TruthRowStyle}"
+                      Margin="0,4,0,12">
+                        <DataGrid.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Строки с f = 1 (зелёные) дают конъюнкты ДНФ; строки с f = 0 (терракотовые) дают дизъюнкты КНФ."/>
+                            </ToolTip>
+                        </DataGrid.ToolTip>
+                    </DataGrid>
+
+                    <TextBlock Text="ДНФ:" FontWeight="Bold">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Совершенная дизъюнктивная нормальная форма в базисе ¬, ∧, ∨: каждая «И»-группа соответствует зелёной строке таблицы."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+                    <TextBox Style="{StaticResource ResultTextBox}" FontFamily="Consolas"
+                     Height="56" Text="{Binding Dnf, Mode=OneWay}" Margin="0,4,0,4"/>
+                    <Button Content="Скопировать в буфер" Command="{Binding CopyDnfCommand}"
+                    Background="{StaticResource SuccessButtonBrush}"
+                    HorizontalAlignment="Left" Margin="0,0,0,10">
+                        <Button.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Скопировать ДНФ в буфер обмена — удобно вставить в отчёт."/>
+                            </ToolTip>
+                        </Button.ToolTip>
+                    </Button>
+
+                    <TextBlock Text="КНФ:" FontWeight="Bold">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Совершенная конъюнктивная нормальная форма в базисе ¬, ∧, ∨: каждая «ИЛИ»-группа соответствует терракотовой строке таблицы."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+                    <TextBox Style="{StaticResource ResultTextBox}" FontFamily="Consolas"
+                     Height="80" Text="{Binding Cnf, Mode=OneWay}" Margin="0,4,0,4"/>
+                    <Button Content="Скопировать в буфер" Command="{Binding CopyCnfCommand}"
+                    Background="{StaticResource SuccessButtonBrush}"
+                    HorizontalAlignment="Left" Margin="0,0,0,10">
+                        <Button.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Скопировать КНФ в буфер обмена — удобно вставить в отчёт."/>
+                            </ToolTip>
+                        </Button.ToolTip>
+                    </Button>
+
+                    <TextBlock Text="{Binding Complexity, Mode=OneWay}" TextWrapping="Wrap">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Стоимость формы: литерал — переменная или её отрицание; для ДНФ считаются конъюнкты и литералы, для КНФ — дизъюнкты и литералы. Чем меньше счётчики, тем проще формула."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+                    <TextBlock Style="{StaticResource WarningText}" Margin="0,6,0,0"
+                       Text="{Binding Warning, Mode=OneWay}">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Предупреждение о сложности: перебор наборов растёт как 2^n, при больших n построение может занять время."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+                    <TextBlock Style="{StaticResource ErrorText}" Margin="0,6,0,0"
+                       Text="{Binding ErrorMessage, Mode=OneWay}"/>
+                    <TextBlock Text="{Binding Result, Mode=OneWay}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+
+                    <TextBlock Text="Демонстрационные пресеты:" FontWeight="Bold" Margin="0,20,0,4">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Выбор пресета заполняет ВСЕ поля всех вкладок (n, номер, формулы сравнения) и сам запускает демонстрацию — здесь построится таблица или ДНФ/КНФ."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+                    <ComboBox ItemsSource="{Binding Presets}"
+                      SelectedItem="{Binding SelectedPreset}"
+                      DisplayMemberPath="Name" Width="280">
+                    </ComboBox>
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0"
+                       Text="{Binding SelectedPreset.Description, Mode=OneWay,
+                              TargetNullValue='Выберите пресет — поля всех вкладок заполнятся, и демонстрация запустится.'}"/>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- ===== ЛР-4. Вкладка «По формуле» ===== -->
+        <TabItem Header="По формуле" DataContext="{Binding BooleanFunctions}">
+            <TabItem.ToolTip>
+                <ToolTip>
+                    <TextBlock Text="Вкладка задаёт функцию формулой: лексер режет текст на лексемы, обратная польская запись фиксирует порядок вычислений, затем формула вычисляется на всех наборах. Расширенные операции (^, ->, =) разворачиваются в базис ¬, ∧, ∨."/>
+                </ToolTip>
+            </TabItem.ToolTip>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16">
+
+                    <TextBlock Text="Задание функции по формуле" FontSize="18" FontWeight="Bold" Margin="0,0,0,8">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Введите логическое выражение из переменных, констант 0/1 и операций — программа построит таблицу истинности, ДНФ и КНФ."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="Формула:" VerticalAlignment="Center">
+                            <TextBlock.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Пример: (p | q) -> r — «если p или q, то r»."/>
+                                </ToolTip>
+                            </TextBlock.ToolTip>
+                </TextBlock>
+                        <TextBox Text="{Binding Formula, UpdateSourceTrigger=PropertyChanged}"
+                         FontFamily="Consolas" Width="520" Margin="8,0,12,0">
+                            <TextBox.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Формула из переменных (p, q, r, …), констант 0/1 и операций: ! not — отрицание; &amp; and — конъюнкция; | or — дизъюнкция; ^ — исключающее или; -&gt; — импликация; = — эквивалентность. Скобки задают порядок вычисления."/>
+                                </ToolTip>
+                            </TextBox.ToolTip>
+                        </TextBox>
+                        <Button Content="Разобрать и вычислить" Command="{Binding AnalyzeFormulaCommand}"
+                        Background="{StaticResource PrimaryButtonBrush}">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Разобрать формулу (лексер → обратная польская запись) и вычислить её на всех наборах переменных. При синтаксической ошибке появится сообщение с позицией ошибки."/>
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,0,0,10"
+                       Text="{x:Static vm:BooleanFunctionsViewModel.OperatorsLegend}">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Пояснение знаков операций словами по-русски, как в предыдущих лабораторных."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+
+                    <TextBlock Text="Развёрнутая формула (в базисе ¬, ∧, ∨):" FontWeight="Bold">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Расширенные операции раскрыты правилами: A→B ≡ ¬A∨B; A⊕B ≡ (A∧¬B)∨(¬A∧B); A=B ≡ (A∧B)∨(¬A∧¬B). Вычисление выполняется только по базису — так доказывается, что трёх операций достаточно."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+                    <TextBox Style="{StaticResource ResultTextBox}" FontFamily="Consolas"
+                     Height="44" Text="{Binding Expanded, Mode=OneWay}" Margin="0,4,0,12"/>
+
+                    <TextBlock Text="Таблица истинности:" FontWeight="Bold"/>
+                    <DataGrid x:Name="TruthGridFormula"
+                      ItemsSource="{Binding TruthRows, Mode=OneWay}"
+                      RowStyle="{StaticResource TruthRowStyle}"
+                      Margin="0,4,0,12">
+                        <DataGrid.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Строки с f = 1 (зелёные) дают конъюнкты ДНФ; строки с f = 0 (терракотовые) дают дизъюнкты КНФ."/>
+                            </ToolTip>
+                        </DataGrid.ToolTip>
+                    </DataGrid>
+
+                    <TextBlock Text="ДНФ:" FontWeight="Bold"/>
+                    <TextBox Style="{StaticResource ResultTextBox}" FontFamily="Consolas"
+                     Height="56" Text="{Binding Dnf, Mode=OneWay}" Margin="0,4,0,4"/>
+                    <Button Content="Скопировать в буфер" Command="{Binding CopyDnfCommand}"
+                    Background="{StaticResource SuccessButtonBrush}"
+                    HorizontalAlignment="Left" Margin="0,0,0,10">
+                        <Button.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Скопировать ДНФ в буфер обмена."/>
+                            </ToolTip>
+                        </Button.ToolTip>
+                    </Button>
+
+                    <TextBlock Text="КНФ:" FontWeight="Bold"/>
+                    <TextBox Style="{StaticResource ResultTextBox}" FontFamily="Consolas"
+                     Height="80" Text="{Binding Cnf, Mode=OneWay}" Margin="0,4,0,4"/>
+                    <Button Content="Скопировать в буфер" Command="{Binding CopyCnfCommand}"
+                    Background="{StaticResource SuccessButtonBrush}"
+                    HorizontalAlignment="Left" Margin="0,0,0,10">
+                        <Button.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Скопировать КНФ в буфер обмена."/>
+                            </ToolTip>
+                        </Button.ToolTip>
+                    </Button>
+
+                    <TextBlock Text="{Binding Complexity, Mode=OneWay}" TextWrapping="Wrap"/>
+                    <TextBlock Style="{StaticResource WarningText}" Margin="0,6,0,0"
+                       Text="{Binding Warning, Mode=OneWay}"/>
+                    <TextBlock Style="{StaticResource ErrorText}" Margin="0,6,0,0"
+                       Text="{Binding ErrorMessage, Mode=OneWay}"/>
+                    <TextBlock Text="{Binding Result, Mode=OneWay}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+
+                    <TextBlock Text="Демонстрационные пресеты:" FontWeight="Bold" Margin="0,20,0,4">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Выбор пресета заполнит формулу и все поля сравнения, затем сразу запустит разбор — здесь появится таблица, развёрнутая формула, ДНФ и КНФ."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+                    <ComboBox ItemsSource="{Binding Presets}"
+                      SelectedItem="{Binding SelectedPreset}"
+                      DisplayMemberPath="Name" Width="280">
+                    </ComboBox>
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0"
+                       Text="{Binding SelectedPreset.Description, Mode=OneWay,
+                              TargetNullValue='Выберите пресет — поля всех вкладок заполнятся, и демонстрация запустится.'}"/>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- ===== ЛР-4. Вкладка «Сравнение» ===== -->
+        <TabItem Header="Сравнение" DataContext="{Binding BooleanFunctions}">
+            <TabItem.ToolTip>
+                <ToolTip>
+                    <TextBlock Text="Вкладка проверяет эквивалентность двух функций: эквивалентны, если их столбцы истинности совпадают на всех наборах. При различии выводится контр-слово — первый набор, где значения не равны."/>
+                </ToolTip>
+            </TabItem.ToolTip>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16">
+
+                    <TextBlock Text="Проверка эквивалентности" FontSize="18" FontWeight="Bold" Margin="0,0,0,8">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Две функции эквивалентны, когда их столбцы истинности совпадают во всех 2^n строках."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,0,0,12"
+                       Text="Зачем: разные записи одного условия должны вести себя одинаково. Инструмент либо доказывает совпадение по всем наборам, либо указывает первый набор-разрыв (контр-слово) со значениями обеих функций на нём.">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Контр-слово — первый набор, на котором функции различаются. Пример: p ∨ q против p ∧ q расходятся на наборе (p,q) = (0,1), так как 0∨1 = 1, а 0∧1 = 0."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+
+                    <TextBlock Text="Формула против формулы:" FontWeight="Bold" Margin="0,0,0,4">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Сравнить две формулы — например, исходную и упрощённую записи одного условия."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBox Text="{Binding CompareLeft, UpdateSourceTrigger=PropertyChanged}"
+                         FontFamily="Consolas" Width="400">
+                            <TextBox.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Первая функция: формула из переменных (p, q, …), операций ! &amp; | ^ -&gt; = и констант 0/1."/>
+                                </ToolTip>
+                            </TextBox.ToolTip>
+                        </TextBox>
+                        <TextBlock Text=" и " VerticalAlignment="Center" Margin="6,0"/>
+                        <TextBox Text="{Binding CompareRight, UpdateSourceTrigger=PropertyChanged}"
+                         FontFamily="Consolas" Width="400">
+                            <TextBox.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Вторая функция для сравнения. Переменные лучше брать те же, что и в первой формуле."/>
+                                </ToolTip>
+                            </TextBox.ToolTip>
+                        </TextBox>
+                        <Button Content="Эквивалентны?" Command="{Binding CompareCommand}"
+                        Background="{StaticResource SuccessButtonBrush}" Margin="12,0,0,0">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Сравнить столбцы истинности обеих формул. При несовпадении вывести первое контр-слово — набор, где функции различаются, со значениями каждой."/>
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock Text="Номер против формулы:" FontWeight="Bold" Margin="0,0,0,4">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Сравнить функцию, заданную номером, с функцией, заданной формулой. Номер строится по переменным формулы, поэтому n должно совпадать с числом переменных формулы."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="n:" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding CompareVariableCount, UpdateSourceTrigger=PropertyChanged}"
+                         Width="50" Margin="6,0,12,0">
+                            <TextBox.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Число переменных — должно совпадать с числом переменных в формуле."/>
+                                </ToolTip>
+                            </TextBox.ToolTip>
+                        </TextBox>
+                        <TextBlock Text="num:" VerticalAlignment="Center">
+                            <TextBlock.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Номер функции: двоичная запись длиной 2^n — столбец значений."/>
+                                </ToolTip>
+                            </TextBlock.ToolTip>
+                </TextBlock>
+                        <TextBox Text="{Binding CompareFunctionNumber, UpdateSourceTrigger=PropertyChanged}"
+                         Width="110" Margin="6,0,12,0">
+                            <TextBox.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Номер функции, которую сравниваем с формулой."/>
+                                </ToolTip>
+                            </TextBox.ToolTip>
+                        </TextBox>
+                        <TextBlock Text="формула:" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding CompareRight, UpdateSourceTrigger=PropertyChanged}"
+                         FontFamily="Consolas" Width="400" Margin="6,0"/>
+                        <Button Content="Эквивалентны?" Command="{Binding CompareNumberWithFormulaCommand}"
+                        Background="{StaticResource SuccessButtonBrush}" Margin="12,0,0,0">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Сравнить функцию по номеру и функцию по формуле на всех наборах. Номер автоматически строится по переменным формулы (p, q, …)."/>
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock Text="Номер против номера:" FontWeight="Bold" Margin="0,0,0,4">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Сравнить две функции по их номерам при одинаковом n. У эквивалентных функций номера совпадают — это быстрый способ проверки."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <TextBlock Text="n:" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding CompareVariableCount, UpdateSourceTrigger=PropertyChanged}"
+                         Width="50" Margin="6,0,12,0"/>
+                        <TextBlock Text="num слева:" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding CompareNumberLeft, UpdateSourceTrigger=PropertyChanged}"
+                         Width="110" Margin="6,0,12,0">
+                            <TextBox.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Номер первой функции: от 0 до 2^(2^n) − 1."/>
+                                </ToolTip>
+                            </TextBox.ToolTip>
+                        </TextBox>
+                        <TextBlock Text="num справа:" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding CompareNumberRight, UpdateSourceTrigger=PropertyChanged}"
+                         Width="110" Margin="6,0,12,0">
+                            <TextBox.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Номер второй функции: от 0 до 2^(2^n) − 1. Если номера равны — функции эквивалентны."/>
+                                </ToolTip>
+                            </TextBox.ToolTip>
+                        </TextBox>
+                        <Button Content="Эквивалентны?" Command="{Binding CompareNumbersCommand}"
+                        Background="{StaticResource SuccessButtonBrush}" Margin="12,0,0,0">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="Сравнить две функции по номерам: эквивалентны тогда и только тогда, когда номера равны."/>
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock Text="Результат:" FontWeight="Bold" Margin="0,0,0,4"/>
+                    <TextBlock Text="{Binding Result, Mode=OneWay}" TextWrapping="Wrap">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Ответ: эквивалентны или нет; при различии — контр-слово со значениями обеих функций на наборе."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+                    <TextBlock Style="{StaticResource ErrorText}" Margin="0,6,0,0"
+                       Text="{Binding ErrorMessage, Mode=OneWay}"/>
+
+                    <TextBlock Text="Демонстрационные пресеты:" FontWeight="Bold" Margin="0,20,0,4">
+                        <TextBlock.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="Выбор пресета заполняет поля вкладок (n, номер, формулы сравнения) и сам запускает демонстрацию — подробный ответ появится в «Результате»."/>
+                            </ToolTip>
+                        </TextBlock.ToolTip>
+            </TextBlock>
+                    <ComboBox ItemsSource="{Binding Presets}"
+                      SelectedItem="{Binding SelectedPreset}"
+                      DisplayMemberPath="Name" Width="280">
+                    </ComboBox>
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0"
+                       Text="{Binding SelectedPreset.Description, Mode=OneWay,
+                              TargetNullValue='Выберите пресет — поля всех вкладок заполнятся, и демонстрация запустится.'}"/>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+
     </TabControl>
 </Window>

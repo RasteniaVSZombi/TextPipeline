@@ -40,13 +40,18 @@ public sealed class BooleanFunctionService
     {
         var parsed = _parser.Parse(formula);
         ValidateVariableCount(parsed.Variables.Count);
-        string expanded = BooleanBasisExpander.ExpandToString(parsed.Expression);
-        var values = new bool[1 << parsed.Variables.Count];
 
+        // Канонический путь: расширенные операции разворачиваются в базис,
+        // и вычисление выполняется только по базисным операциям ¬, ∧, ∨.
+        var expandedExpression = BooleanBasisExpander.Expand(parsed.Expression);
+        string expanded = BooleanExpressionFormatter.Format(expandedExpression);
+        var expandedRpn = BooleanExpressionToRpn.Convert(expandedExpression);
+
+        var values = new bool[1 << parsed.Variables.Count];
         for (int row = 0; row < values.Length; row++)
         {
             var assignment = AssignmentForRow(parsed.Variables, row);
-            values[row] = BooleanRpnEvaluator.Evaluate(parsed.ReversePolishNotation, assignment);
+            values[row] = BooleanRpnEvaluator.Evaluate(expandedRpn, assignment);
         }
 
         var function = new BooleanFunction(
@@ -56,6 +61,7 @@ public sealed class BooleanFunctionService
             expandedFormula: expanded);
         return BuildAnalysis(function, parsed, null);
     }
+
 
     public static IReadOnlyDictionary<string, bool> AssignmentForRow(
         IReadOnlyList<string> variables,
@@ -137,19 +143,25 @@ public static class BooleanRpnEvaluator
                     break;
                 default:
                     RequireOperands(stack, 2, token);
+                    if (token.Kind is BooleanTokenKind.Xor
+                        or BooleanTokenKind.Implies
+                        or BooleanTokenKind.Equivalent)
+                    {
+                        throw new BooleanFormulaException(token.Position,
+                            $"оператор «{token.Text}» должен быть развёрнут в базис ¬, ∧, ∨ " +
+                            "и не должен попадать в вычисление.");
+                    }
                     bool right = stack.Pop();
                     bool left = stack.Pop();
                     stack.Push(token.Kind switch
                     {
                         BooleanTokenKind.And => left && right,
                         BooleanTokenKind.Or => left || right,
-                        BooleanTokenKind.Xor => left ^ right,
-                        BooleanTokenKind.Implies => !left || right,
-                        BooleanTokenKind.Equivalent => left == right,
                         _ => throw new BooleanFormulaException(token.Position,
                             $"неожиданная лексема «{token.Text}» в ОПЗ.")
                     });
                     break;
+
             }
         }
 
