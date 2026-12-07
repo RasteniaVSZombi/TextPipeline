@@ -18,6 +18,7 @@ namespace TextPipeline
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
+    /// 
     public partial class MainWindow : Window
     {
         private ObservableCollection<BooleanTruthRowViewModel>? _hookedTruthRows;
@@ -147,6 +148,46 @@ namespace TextPipeline
                 };
                 contractWindow.ShowDialog();
             }
+        }
+
+
+
+
+
+        private void ShowCyclesHelp_Click(object sender, RoutedEventArgs e)
+        {
+            string helpText =
+                "РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ: ВКЛАДКА «ЦИКЛЫ»\n\n" +
+                "О ПРОГРАММЕ:\n" +
+                "Вкладка предназначена для изучения и проверки корректности циклических алгоритмов.\n\n" +
+                "КАК ПОЛЬЗОВАТЬСЯ:\n\n" +
+                "Шаг 1: Настройка модели текста\n" +
+                "1) ArrayLength — количество слов в массиве\n" +
+                "2) MinValue / MaxValue — диапазон длин слов\n" +
+                "3) Threshold (T) — порог для режима Count > T\n" +
+                "4) Нажмите «Сгенерировать» для создания массива\n\n" +
+                "Шаг 2: Выбор режима\n" +
+                "5) PrefixSum — сумма длин обработанных слов\n" +
+                "6) Count > T — подсчёт слов длиннее порога T\n" +
+                "7) PrefixMax — поиск максимальной длины\n\n" +
+                "Шаг 3: Выполнение\n" +
+                "8) Сброс — возврат в начальное состояние\n" +
+                "9) Шаг — одна итерация цикла\n" +
+                "10) Пуск — автоматическое выполнение\n\n" +
+                "Шаг 4: Анализ результатов\n" +
+                "11) Таблица: жёлтый — текущий элемент, зелёный — обработанные\n" +
+                "12) Инвариант должен быть истинным до и после шага\n" +
+                "12) Вариант-функция t = n - j должна убывать\n" +
+                "14) 4 условия корректности подтверждают правильность цикла\n" +
+                "15) Def — условия определённости (ограничения на данные)\n\n" +
+                "ПРИМЕР:\n" +
+                "ArrayLength=5, Min=1, Max=10 → Сгенерировать -> PrefixSum -> Пуск\n" +
+                "Наблюдайте накопление суммы в переменной res.";
+
+            MessageBox.Show(helpText,
+                            "Руководство пользователя — Вкладка «Циклы»",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
         }
 
     }
